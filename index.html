@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerShell Command - By Nguyễn Bùi Xuân Việt</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 50px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            max-width: 850px;
+            width: 100%;
+            animation: slideInBounce 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            z-index: 10;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes slideInBounce {
+            0% {
+                opacity: 0;
+                transform: translateY(-100px) scale(0.5) rotate(-10deg);
+            }
+            60% {
+                transform: translateY(20px) scale(1.05) rotate(2deg);
+            }
+            80% {
+                transform: translateY(-10px) scale(0.98) rotate(-1deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 32px;
+            animation: titleGlow 2s ease-in-out infinite alternate;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes titleGlow {
+            from {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            to {
+                text-shadow: 0 0 20px rgba(102, 126, 234, 0.6), 2px 2px 4px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        .author {
+            text-align: center;
+            color: #667eea;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease-out 0.3s both;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .author::before,
+        .author::after {
+            content: '✨';
+            animation: sparkle 1.5s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.3);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .command-box {
+            background: #1e1e1e;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            margin-bottom: 25px;
+            border: 3px solid #667eea;
+            transition: all 0.4s ease;
+            animation: fadeInScale 0.8s ease-out 0.5s both;
+            overflow: hidden;
+        }
+
+        .command-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(102, 126, 234, 0.3), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .command-box:hover {
+            border-color: #764ba2;
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5), 0 0 50px rgba(118, 75, 162, 0.3);
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .command-text {
+            color: #00ff00;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 18px;
+            line-height: 1.6;
+            word-break: break-all;
+            margin: 0;
+            user-select: all;
+            position: relative;
+            z-index: 1;
+            animation: typeWriter 2s steps(50) 0.8s both, textGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes typeWriter {
+            from {
+                width: 0;
+                opacity: 0;
+            }
+            to {
+                width: 100%;
+                opacity: 1;
+            }
+        }
+
+        @keyframes textGlow {
+            from {
+                text-shadow: 0 0 5px rgba(0, 255, 0, 0.5);
+            }
+            to {
+                text-shadow: 0 0 15px rgba(0, 255, 0, 0.8), 0 0 25px rgba(0, 255, 0, 0.4);
+            }
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out 0.7s both, pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+            }
+            50% {
+                box-shadow: 0 6px 30px rgba(102, 126, 234, 0.8), 0 0 40px rgba(118, 75, 162, 0.4);
+            }
+        }
+
+        .copy-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .copy-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .copy-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 10px 35px rgba(102, 126, 234, 0.7), 0 0 50px rgba(118, 75, 162, 0.5);
+        }
+
+        .copy-btn:active {
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .copy-btn.copied {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            animation: successBounce 0.6s ease-out;
+        }
+
+        @keyframes successBounce {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+        }
+
+        .copy-icon {
+            width: 24px;
+            height: 24px;
+            position: relative;
+            z-index: 1;
+            animation: iconBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes iconBounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .copy-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateX(500px) rotate(10deg);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-weight: 700;
+            font-size: 16px;
+            z-index: 1000;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0) rotate(0);
+            animation: notificationShake 0.5s ease-in-out;
+        }
+
+        @keyframes notificationShake {
+            0%, 100% {
+                transform: translateX(0) rotate(0);
+            }
+            25% {
+                transform: translateX(-10px) rotate(-5deg);
+            }
+            75% {
+                transform: translateX(10px) rotate(5deg);
+            }
+        }
+
+        .info-text {
+            text-align: center;
+            color: #666;
+            margin-top: 25px;
+            font-size: 15px;
+            line-height: 1.8;
+            animation: fadeInUp 0.8s ease-out 0.9s both;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px solid rgba(102, 126, 234, 0.2);
+            animation: fadeInUp 0.8s ease-out 1.1s both;
+        }
+
+        .footer-author {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            animation: gradientShift 3s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                filter: hue-rotate(0deg);
+            }
+            50% {
+                filter: hue-rotate(20deg);
+            }
+        }
+
+        .footer-subtitle {
+            font-size: 13px;
+            color: #999;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .command-text {
+                font-size: 14px;
+            }
+
+            .copy-btn {
+                padding: 12px 30px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 PowerShell Command</h1>
+        
+        <div class="command-box">
+            <pre class="command-text" id="command">powershell iex (irm https://get.activated.win)</pre>
+        </div>
+
+        <button class="copy-btn" id="copyBtn">
+            <svg class="copy-icon" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"></path>
+                <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"></path>
+            </svg>
+            <span id="btnText">Sao chép lệnh</span>
+        </button>
+
+        <p class="info-text">
+            💡 Nhấn nút để sao chép lệnh vào clipboard<br>
+            Sau đó dán vào PowerShell để thực thi
+        </p>
+    </div>
+
+    <div class="notification" id="notification">
+        ✓ Đã sao chép thành công!
+    </div>
+
+    <script>
+        const copyBtn = document.getElementById('copyBtn');
+        const btnText = document.getElementById('btnText');
+        const notification = document.getElementById('notification');
+        const commandText = document.getElementById('command').textContent;
+
+        copyBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(commandText);
+                
+                // Thay đổi nút
+                copyBtn.classList.add('copied');
+                btnText.textContent = 'Đã sao chép!';
+                
+                // Hiển thị thông báo
+                notification.classList.add('show');
+                
+                // Reset sau 2 giây
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    btnText.textContent = 'Sao chép lệnh';
+                    notification.classList.remove('show');
+                }, 2000);
+            } catch (err) {
+                // Fallback cho trình duyệt cũ
+                const textArea = document.createElement('textarea');
+                textArea.value = commandText;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                
+                try {
+                    document.execCommand('copy');
+                    btnText.textContent = 'Đã sao chép!';
+                    notification.classList.add('show');
+                    
+                    setTimeout(() => {
+                        btnText.textContent = 'Sao chép lệnh';
+                        notification.classList.remove('show');
+                    }, 2000);
+                } catch (err) {
+                    alert('Không thể sao chép. Vui lòng sao chép thủ công.');
+                }
+                
+                document.body.removeChild(textArea);
+            }
+        });
+    </script>
+</body>
+</html>
